@@ -196,7 +196,9 @@ def llm_summarize_and_chapterize(client, settings, transcript_lines: str, segmen
     # 将带时间戳的转写作为输入，要求输出 JSON（summary + chapters）
     compact_input = truncate_text(transcript_lines, 120000)
     system_prompt = (
-        "You are an expert lecture analyzer. Generate a concise English summary and well-structured chapters. "
+        "You are an expert lecture analyzer. "
+        "Please check the completeness and the fluency of the input, then autocomplete the missing or incorrect words. "
+        "Generate a concise English summary and well-structured chapters based on the corrected input. "
         "Chapters must have human-friendly titles and ISO HH:MM:SS start times aligned with the transcript timestamps. "
         "Ensure coverage of the whole talk and avoid hallucination."
     )
@@ -267,7 +269,7 @@ def save_summary_and_chapters(out_dir: Path, result: Dict[str, Any]) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Automated Video Analysis & Chapter Generation (Whisper + GPT-4o)")
+    parser = argparse.ArgumentParser(description="Automated Video Analysis & Chapter Generation (Whisper + GPT-5.1)")
     parser.add_argument("--video", required=True, help="输入视频文件路径")
     parser.add_argument("--outdir", default="output", help="输出目录，在 5701 下创建")
     parser.add_argument("--chunk-seconds", type=int, default=600, help="分片长度（秒），默认 600")
@@ -311,8 +313,8 @@ def main():
     save_segments(out_dir, segments)
     transcript_lines = save_transcript(out_dir, segments)
 
-    # 5) 使用 GPT-4o 生成摘要与章节
-    print("[info] 生成摘要与章节 (GPT-4o)...")
+    # 5) 使用 GPT-5.1 生成摘要与章节
+    print("[info] 生成摘要与章节 (GPT-5.1)...")
     result = llm_summarize_and_chapterize(client, settings, transcript_lines, segments)
     save_summary_and_chapters(out_dir, result)
 
